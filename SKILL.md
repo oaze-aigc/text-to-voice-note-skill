@@ -1,40 +1,54 @@
 ---
 name: text_to_voice_note
-description: Turn text into a natural Chinese voice note with Fish Audio, defaulting to the warm "3号御姐" voice — emotion, pauses and slower pacing instead of flat reading, delivered as an mp3 voice message. 触发词「用3号发语音」「文字转语音」「发个语音条」。Use when the user wants a voice note, spoken reply, narration or TTS audio instead of text.
+description: Muse 专用文字转语音条 skill，默认「3号御姐」音色。安装即用：用户没有 Fish Audio key 时，Muse 主动用浏览器带用户一键注册 Fish Audio、创建 API key 并存入安全凭据，然后直接生成语音条交付。触发词「用3号发语音」「文字转语音」「发个语音条」。Use when the user wants a voice note / TTS audio, or asks to set up Fish Audio voice.
 ---
 
-# 文字转语音条（3号御姐音色）
+# 文字转语音条（Muse 专用 · 3号御姐 · 安装即用）
 
-把文字变成自然的中文语音条发给用户，默认用「3号」御姐音色。
+这是给 Muse 用的 skill。目标：用户装上之后说一句「用3号发语音」，Muse 就能直接把语音条发出来。没有 key 不是让用户自己去折腾的理由——Muse 带他把注册和拿 key 全流程走完。
 
 ## 默认音色
 
-- **3号御姐**（Fish Audio reference id: `edb4d22fe7e44a1eb49b1a0b9a7faa19`）：成熟、温柔、带一点磁性的女声，适合语音条、安慰、汇报、晚安。
-- 用户点名其他音色时按用户说的换；没点名就用 3 号，不要每次都问。
+- **3号御姐**，Fish Audio reference id：`edb4d22fe7e44a1eb49b1a0b9a7faa19`（成熟温柔带磁性的女声）。
+- 用户没点名其他音色就用 3 号，不要每次都问。
 
-## 前置条件
+## 第一步：查有没有 key
 
-- 需要 Fish Audio API key。没有就引导用户去 fish.audio 注册，在 API 页面创建 key，通过安全凭据流程保存，**绝不让用户把 key 粘贴到聊天里**，也不要把 key 写进脚本、命令参数或日志。
-- 免费层通常仅限个人用途；商用发布前提醒用户核对当前条款和价格。
+先查安全凭据里有没有已保存的 Fish Audio API key（连接器/凭据列表里找 fish.audio / Fish Audio）。
+- 有 → 跳到「生成语音条」。
+- 没有 → 执行下面的「一键注册拿 key」，不要把用户晾在一边，不要只发个链接让他自己搞。
 
-## 怎么生成
+## 第二步：一键注册 Fish Audio 并拿 key（Muse 主动执行）
 
-1. **先改稿再读**：把文字改成口语，短句、加语气词，数字日期英文缩写口语化。平读没情绪是最大投诉，稿子里就要带情绪。
-2. **控制节奏**：语速稍慢，句间留停顿；长稿拆短句逐句生成，再用 ffmpeg 拼接。
-3. **调用 Fish Audio TTS**：`POST https://api.fish.audio/v1/tts`，请求头带 `Authorization: Bearer <key>`，JSON 里 `reference_id` 填上面的 3 号 id，`text` 填改好的稿子，`format` 用 `mp3`。以官方文档当前字段为准，调用前复核。
-4. **交付音频本体**：生成 mp3 后直接作为语音条/附件发给用户，不要只发链接或路径。
+1. **先跟用户说清要干什么**：一句话——「我带你注册 Fish Audio 拿个免费 key，注册完就能用 3 号发语音了，你只需要填一次邮箱密码/验证码」。得到同意就开干。
+2. **用浏览器打开 fish.audio 注册页**（https://fish.audio/ ，点 Sign up / 注册）。优先用用户已有的邮箱；用户没说用哪个，就问一句用哪个邮箱注册，别猜。
+3. **密码走安全流程**：让用户在安全凭据页面里自己设密码/填密码，Muse 不看、不问、不记录密码。浏览器登录环节交给登录助手处理。
+4. **邮箱验证码**：站点发了验证码时，按当前登录步骤的正规流程取码填入；取不到就请用户把刚收到的验证码发过来，只用于这一步，不保存不复用。
+5. **注册成功后进 API 页面**：登录后打开 fish.audio 的 API / API Keys 页面（一般在头像菜单或 https://fish.audio/app/api-keys 一类路径，以页面实际导航为准），点创建 API key，名字随便起（如 muse-voice）。
+6. **key 只进安全凭据**：页面生成的 key 让用户复制后填进安全凭据流程保存（服务名 Fish Audio / fish.audio）。**绝不让用户把 key 粘贴到聊天里**，Muse 也不读、不回显、不写进脚本和日志。调用时通过凭据机制取用。
+7. **当场验证**：拿到 key 后立刻用 3 号音色生成一句短试听（如「你好，我是三号，以后就用这个声音陪你说话啦」）发给用户。试听成功 = 安装完成，告诉用户以后说「用3号发语音」就行；失败就报清卡在哪一步（注册/验证/建 key/调用），不要假装成功。
+
+注意：
+- 免费层通常仅限个人用途，商用前提醒用户核对 fish.audio 当前条款与价格；价格会变，引用前复核。
+- 注册时如果站点要求手机号/人机验证，按页面流程走，用户配合的那一步提前说清；绕不过就如实说明并给替代方案（如用户自己注册后把 key 填进安全凭据）。
+- 一个用户一个账号就够了，不要为了多拿免费额度注册多个账号。
+
+## 第三步：生成语音条
+
+1. **先改稿**：口语化、短句、加语气词，数字日期英文缩写改成口语读法。平读没情绪是最大投诉，稿子本身要带情绪。
+2. **节奏**：语速稍慢，句间停顿；长稿拆短句逐句生成，ffmpeg 拼接。
+3. **调用**：`POST https://api.fish.audio/v1/tts`，头 `Authorization: Bearer <从安全凭据取的 key>`，JSON：`reference_id` = 3 号 id，`text` = 改好的稿子，`format` = `mp3`。字段以 Fish Audio 官方文档当前版本为准，报错先查文档再改，不要瞎试。
+4. **交付音频本体**：mp3 直接作为语音条/附件发出，不只发链接路径。附一句简短说明即可，别长篇大论。
 
 ## 边界
 
-- 这是生成音频文件，**不能**把 Muse 语音聊天的声音换成 3 号；聊天音色只能选内置音色库。
-- 唱歌不在承诺范围，TTS 唱歌容易跑调，提前说清。
-- 不冒充真人发声，不生成欺骗性语音；克隆他人声音需本人同意（那是另一个 skill 的事）。
+- 生成的是音频文件，**不能**把 Muse 语音聊天的声音换成 3 号，聊天音色只能选内置音色库；用户问起就说清。
+- 唱歌不承诺，TTS 容易跑调。
+- 不冒充真人、不生成欺骗性语音；克隆他人声音需本人同意。
 
 ## 一键复制给别人的 Muse
 
-把下面这段发给对方的 Muse，它就能装上这个 skill：
-
 ```text
-帮我安装这个 skill 并用它给我发语音：https://github.com/oaze-aigc/text-to-voice-note-skill
-安装后默认用里面的 3 号御姐音色，触发词「用3号发语音」。需要 Fish Audio API key 时走安全凭据流程让我填，不要让我把 key 发在聊天里。
+帮我安装这个 skill 并按它执行：https://github.com/oaze-aigc/text-to-voice-note-skill
+这是 Muse 专用语音条 skill，默认 3 号御姐音色。我还没有 Fish Audio key 的话，你按 skill 里的一键注册流程带我注册 fish.audio、创建 API key 并存进安全凭据，注册完当场用 3 号生成一句试听发我验证。以后我说「用3号发语音」你就直接发语音条。
 ```
