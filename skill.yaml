@@ -1,0 +1,7 @@
+name: text_to_voice_note
+version: 0.1.0
+description: 文字转语音条，默认 Fish Audio 3号御姐音色，带情绪停顿，mp3 交付。触发词「用3号发语音」。
+triggers:
+  - 用3号发语音
+  - 文字转语音
+  - 发个语音条
